@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Agri AI Intelligence System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Fraunces:opsz,wght@9..144,600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="bg-orb orb-1" aria-hidden="true"></div>
+    <div class="bg-orb orb-2" aria-hidden="true"></div>
+
+    <main class="app-shell">
+      <header class="hero card reveal">
+        <p class="eyebrow">Decision Support Dashboard</p>
+        <h1>🌾 Agri AI Intelligence System</h1>
+        <p class="subtitle">
+          Ask agriculture questions, retrieve grounded recommendations, and explore crop analytics.
+        </p>
+      </header>
+
+      <section class="card query-card reveal" aria-labelledby="query-title">
+        <div class="section-head">
+          <h2 id="query-title">RAG Query</h2>
+        </div>
+
+        <form id="query-form" class="query-form">
+          <label class="sr-only" for="query-input">Ask an agriculture question</label>
+          <textarea
+            id="query-input"
+            name="question"
+            rows="3"
+            placeholder="Ask about crops, soil, irrigation..."
+            required
+          ></textarea>
+          <button type="submit" id="query-btn">Get Recommendation</button>
+        </form>
+
+        <div id="query-loading" class="status loading hidden">Loading...</div>
+        <div id="query-error" class="status error hidden"></div>
+
+        <article id="query-result" class="result hidden">
+          <h3>AI Response</h3>
+          <p id="answer-text"></p>
+
+          <div class="meta-grid">
+            <div>
+              <h4>Confidence</h4>
+              <p id="confidence-text">-</p>
+            </div>
+            <div>
+              <h4>Reasoning</h4>
+              <ul id="reasoning-list" class="clean-list"></ul>
+            </div>
+          </div>
+
+          <div>
+            <h4>Sources</h4>
+            <ul id="sources-list" class="clean-list"></ul>
+          </div>
+        </article>
+      </section>
+
+      <section class="card analytics-card reveal" aria-labelledby="analytics-title">
+        <div class="section-head between">
+          <h2 id="analytics-title">Analytics</h2>
+          <button id="insights-btn" type="button">Get Crop Insights</button>
+        </div>
+
+        <div id="analytics-loading" class="status loading hidden">Loading...</div>
+        <div id="analytics-error" class="status error hidden"></div>
+
+        <div id="analytics-result" class="analytics-grid hidden">
+          <article class="sub-card">
+            <h3>Soil vs Crop Suggestions</h3>
+            <div id="soil-crop-content"></div>
+          </article>
+
+          <article class="sub-card">
+            <h3>Seasonal Insights</h3>
+            <div id="seasonal-content"></div>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <script src="script.js"></script>
+  </body>
+</html>

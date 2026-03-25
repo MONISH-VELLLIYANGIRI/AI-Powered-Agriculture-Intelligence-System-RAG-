@@ -1,0 +1,11 @@
+crop,soil_type,season,irrigation_method,yield_tph,rainfall_mm,region
+Rice,Clay,Kharif,Flood,5.8,1200,East
+Wheat,Loamy,Rabi,Drip,4.2,450,North
+Maize,Sandy,Kharif,Sprinkler,3.6,600,Central
+Tomato,Loamy,Summer,Drip,6.1,300,South
+Groundnut,Sandy,Kharif,Sprinkler,2.9,500,West
+Cotton,Black,Kharif,Drip,2.4,700,Central
+Potato,Loamy,Rabi,Furrow,5.0,400,North
+Millet,Sandy,Summer,Rainfed,2.1,250,West
+Sugarcane,Alluvial,Annual,Furrow,8.5,1100,South
+Soybean,Black,Kharif,Rainfed,2.7,650,Central
