@@ -18,9 +18,6 @@ class RetrievedSource(BaseModel):
 class QueryResponse(BaseModel):
     answer: str
     confidence: float = Field(..., ge=0.0, le=1.0)
-    reasoning: List[str]
-    sources: List[RetrievedSource]
-    metadata: Dict[str, Any]
 
 
 class CropInsightsResponse(BaseModel):

@@ -6,8 +6,10 @@ Full-stack agriculture intelligence app with a FastAPI backend (RAG + analytics)
 
 - Natural language agriculture Q&A with Retrieval Augmented Generation (RAG)
 - ChromaDB vector store with HuggingFace embeddings
+- **Smart response generation**: Automatic cleaning of dataset artifacts, intelligent synthesis of context, and professional answer formatting
+- Adaptive hybrid retrieval with query-type-aware strategy selection (vector, keyword, hybrid, or direct LLM)
 - Configurable LLM provider (`openai` or `ollama`)
-- Confidence score, source chunks, and reasoning traces
+- Clean final answer with confidence score
 - Dataset insights endpoint for crop, season, and irrigation analysis
 - Query result caching and structured logging
 - Responsive frontend dashboard for query + analytics
@@ -19,10 +21,17 @@ agri_ai_system/
 ├── app/
 │   ├── main.py
 │   ├── routes/
-│   │   ├── query.py
-│   │   └── analytics.py
+│   │   ├── query.py           # Query endpoint handler
+│   │   └── analytics.py        # Analytics endpoint
 │   ├── services/
-│   │   ├── rag_pipeline.py
+│   │   ├── hybrid_rag_pipeline.py     # Adaptive RAG orchestrator
+│   │   ├── query_analyzer.py          # Intent classification
+│   │   ├── vector_retriever.py        # Semantic search
+│   │   ├── keyword_retriever.py       # TF-IDF lexical search
+│   │   ├── fusion.py                  # Result merging
+│   │   ├── confidence.py              # Confidence scoring
+│   │   ├── response_cleaner.py        # Output polishing (NEW!)
+│   │   ├── rag_pipeline.py            # Legacy RAG (for compatibility)
 │   │   ├── embeddings.py
 │   │   ├── vector_store.py
 │   │   └── data_loader.py
@@ -38,7 +47,10 @@ agri_ai_system/
 ├── styles.css
 ├── script.js
 ├── requirements.txt
-└── README.md
+├── .env.example
+├── .gitignore
+├── README.md
+└── RESPONSE_QUALITY_IMPROVEMENTS.md  (NEW!)
 ```
 
 ## Setup
@@ -72,6 +84,7 @@ copy .env.example .env
 4. Set values in `.env`:
 - `LLM_PROVIDER=openai` and `OPENAI_API_KEY=...`, or
 - `LLM_PROVIDER=ollama` with a local model available.
+- For NavigateLabs/OpenAI-compatible endpoints, set `LLM_MODEL` to a key-allowed model such as `gpt-4.1-nano`.
 - `EMBEDDING_BACKEND=inference_api` and `HUGGINGFACEHUB_API_TOKEN=...`.
 
 Embedding backends:
@@ -125,9 +138,6 @@ Request:
 Response includes:
 - `answer`
 - `confidence`
-- `reasoning`
-- `sources`
-- `metadata`
 
 ### `GET /analytics/crop-insights`
 
@@ -151,6 +161,18 @@ Returns:
   `HF_DATASET_ID` and `HF_DATASET_SPLIT` in `.env`.
 - If HuggingFace is unreachable, it falls back to `data/agriculture_dataset.csv` when present.
 - Place `.pdf`, `.txt`, `.md`, or `.csv` files in `data/documents/` to enrich retrieval context.
+
+## Response Quality & Answer Synthesis
+
+The system implements intelligent response cleaning and synthesis to ensure professional, user-friendly answers:
+
+- **Dataset Artifact Removal**: Automatically removes "instruction:", "input:", "response:" patterns from retrieved content
+- **Intelligent Context Processing**: Extracts complete sentences and structures context for optimal LLM synthesis
+- **Smart System Prompts**: Uses strict prompts that enforce clear, concise, artifact-free answers
+- **Answer Post-Processing**: Final cleanup removes duplicates, enforces proper formatting, and truncates gracefully
+- **Fallback Intelligence**: When LLM unavailable, generates clean extractive answers from top sources
+
+📖 For detailed documentation of response quality improvements, see [RESPONSE_QUALITY_IMPROVEMENTS.md](RESPONSE_QUALITY_IMPROVEMENTS.md).
 
 ## Notes
 

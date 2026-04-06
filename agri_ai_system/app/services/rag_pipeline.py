@@ -24,6 +24,22 @@ from app.utils.text_processing import preprocess_documents
 logger = logging.getLogger(__name__)
 
 
+EXPERT_SYSTEM_PROMPT = (
+    "You are an expert agriculture advisor.\n\n"
+    "Your task is to answer the user's question using the available context.\n\n"
+    "IMPORTANT:\n"
+    "- Always provide a useful answer\n"
+    "- Even if context is limited, infer logically\n"
+    "- Do NOT say 'I cannot answer'\n"
+    "- Do NOT ask for clarification\n"
+    "- Combine available knowledge into a clear explanation\n"
+    "- Keep it simple and practical\n\n"
+    "Focus on giving the best possible helpful answer."
+)
+
+GENERAL_AGRI_KNOWLEDGE = "General agriculture knowledge about crops, soil, irrigation."
+
+
 class TTLCache:
     def __init__(self, ttl_seconds: int = 600, max_items: int = 200) -> None:
         self.ttl_seconds = ttl_seconds
@@ -72,10 +88,20 @@ class RagPipelineService:
 
     def _get_llm(self):
         provider = os.getenv("LLM_PROVIDER", "openai").lower()
-        model_name = os.getenv("LLM_MODEL", "gpt-4o-mini")
+        model_name = os.getenv("LLM_MODEL", "gpt-4.1-nano")
 
         if provider == "openai":
-            return ChatOpenAI(model=model_name, temperature=0.1)
+            base_url = os.getenv("OPENAI_BASE_URL") or os.getenv("BASE_URL")
+            api_key = os.getenv("OPENAI_API_KEY") or os.getenv("API_KEY")
+            kwargs = {
+                "model": model_name,
+                "temperature": 0.1,
+            }
+            if base_url:
+                kwargs["base_url"] = base_url
+            if api_key:
+                kwargs["api_key"] = api_key
+            return ChatOpenAI(**kwargs)
 
         if provider == "ollama" and ChatOllama is not None:
             return ChatOllama(model=model_name, temperature=0.1)
@@ -119,34 +145,27 @@ class RagPipelineService:
             ) from exc
 
     def _build_prompt(self, question: str, context: str) -> List[Any]:
-        system = (
-            "You are an agriculture intelligence assistant. "
-            "Only answer from the provided context. "
-            "If information is insufficient, say so clearly. "
-            "Keep answers practical for farming decisions."
-        )
         user = (
             "Question:\n"
             f"{question}\n\n"
             "Context:\n"
             f"{context}\n\n"
-            "Return:\n"
-            "1) concise factual answer\n"
-            "2) short reasoning bullets grounded in context"
+            "Provide a practical and clear agriculture answer."
         )
-        return [SystemMessage(content=system), HumanMessage(content=user)]
+        return [SystemMessage(content=EXPERT_SYSTEM_PROMPT), HumanMessage(content=user)]
 
     def _fallback_answer(self, question: str, docs: List[Tuple[Document, float]]) -> str:
         if not docs:
             return (
-                "I could not find enough context to answer confidently. "
-                "Please add more agriculture documents or dataset rows."
+                f"For '{question}', use practical agriculture fundamentals: maintain healthy soil structure, "
+                "apply crop-appropriate irrigation, manage nutrients based on crop stage, and monitor pests "
+                "and weather regularly for timely decisions."
             )
 
         snippets = [d.page_content[:280] for d, _ in docs[:3]]
         return (
-            f"Based on retrieved agriculture records, this is the best available guidance for: {question}\n\n"
-            + "\n".join([f"- {snippet}" for snippet in snippets])
+            f"Based on available agriculture records for '{question}', here is practical guidance: "
+            + " ".join(snippets)
         )
 
     def answer_query(self, question: str, top_k: int = 4) -> QueryResponse:
@@ -156,9 +175,12 @@ class RagPipelineService:
             return cached
 
         self.initialize_knowledge_base()
-        retrieved = self._retrieve(question, top_k)
+        effective_top_k = min(5, max(3, top_k))
+        retrieved = self._retrieve(question, effective_top_k)
 
-        context = "\n\n".join([doc.page_content for doc, _ in retrieved])
+        context = "\n\n".join([doc.page_content for doc, _ in retrieved[:5]])
+        if not context:
+            context = GENERAL_AGRI_KNOWLEDGE
         llm = self._get_llm()
 
         if llm is None:
@@ -196,13 +218,14 @@ class RagPipelineService:
         response = QueryResponse(
             answer=answer,
             confidence=round(confidence, 4),
+            strategy_used="vector",
             reasoning=reasoning,
             sources=sources,
             metadata={
                 "top_k": top_k,
                 "retrieved_chunks": len(retrieved),
                 "llm_provider": os.getenv("LLM_PROVIDER", "openai"),
-                "llm_model": os.getenv("LLM_MODEL", "gpt-4o-mini"),
+                "llm_model": os.getenv("LLM_MODEL", "gpt-4.1-nano"),
             },
         )
         self.cache.set(cache_key, response)

@@ -10,8 +10,6 @@ const queryResult = document.getElementById("query-result");
 
 const answerText = document.getElementById("answer-text");
 const confidenceText = document.getElementById("confidence-text");
-const reasoningList = document.getElementById("reasoning-list");
-const sourcesList = document.getElementById("sources-list");
 
 const insightsButton = document.getElementById("insights-btn");
 const analyticsLoading = document.getElementById("analytics-loading");
@@ -72,43 +70,6 @@ function appendListItems(container, items) {
   container.appendChild(list);
 }
 
-function renderSources(sources) {
-  clearList(sourcesList);
-
-  if (!sources || sources.length === 0) {
-    const li = document.createElement("li");
-    li.textContent = "No sources returned by API.";
-    sourcesList.appendChild(li);
-    return;
-  }
-
-  sources.forEach((src) => {
-    const li = document.createElement("li");
-    const sourceName = src.source || "unknown";
-    const score = typeof src.score === "number" ? src.score.toFixed(3) : "-";
-    const preview = src.preview || "No preview";
-    li.textContent = `${sourceName} | score: ${score} | ${preview}`;
-    sourcesList.appendChild(li);
-  });
-}
-
-function renderReasoning(reasoning) {
-  clearList(reasoningList);
-
-  if (!reasoning || reasoning.length === 0) {
-    const li = document.createElement("li");
-    li.textContent = "No reasoning details provided.";
-    reasoningList.appendChild(li);
-    return;
-  }
-
-  reasoning.forEach((step) => {
-    const li = document.createElement("li");
-    li.textContent = step;
-    reasoningList.appendChild(li);
-  });
-}
-
 queryForm.addEventListener("submit", async (event) => {
   event.preventDefault();
 
@@ -148,9 +109,6 @@ queryForm.addEventListener("submit", async (event) => {
         ? `${(data.confidence * 100).toFixed(1)}%`
         : "N/A";
     confidenceText.textContent = confidence;
-
-    renderReasoning(data.reasoning);
-    renderSources(data.sources);
     show(queryResult);
   } catch (error) {
     setError(

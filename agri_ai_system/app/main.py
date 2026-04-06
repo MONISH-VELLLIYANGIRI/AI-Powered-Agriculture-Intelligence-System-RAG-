@@ -22,7 +22,7 @@ elif ENV_EXAMPLE_FILE.exists():
     load_dotenv(dotenv_path=ENV_EXAMPLE_FILE)
 
 from app.routes.analytics import router as analytics_router
-from app.routes.query import rag_service, router as query_router
+from app.routes.query import hybrid_rag_service, router as query_router
 
 app = FastAPI(
     title="AI-Powered Agriculture Intelligence System",
@@ -53,7 +53,9 @@ def on_startup() -> None:
         return
 
     try:
-        rag_service.initialize_knowledge_base(force_rebuild=False)
+        # Warm up retrievers if startup indexing is explicitly enabled.
+        hybrid_rag_service.vector_retriever.ensure_index()
+        hybrid_rag_service.keyword_retriever.ensure_index()
     except Exception as exc:
         logging.getLogger(__name__).warning(
             "Knowledge base initialization skipped at startup: %s", exc

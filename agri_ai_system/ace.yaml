@@ -1,0 +1,7 @@
+# Runtime model lock for OpenAI-compatible endpoint
+# Keeps generation on a key-allowed model only.
+provider: openai
+base_url_env: OPENAI_BASE_URL
+api_key_env: OPENAI_API_KEY
+model: gpt-4.1-nano
+allow_fallback_models: false
